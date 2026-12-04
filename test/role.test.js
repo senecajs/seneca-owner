@@ -2,8 +2,8 @@
 'use strict'
 
 const { describe, test } = require('node:test')
-const { expect } = require('@hapi/code')
-const { LOG, partial, rejects } = require('./helper')
+const assert = require('node:assert/strict')
+const { LOG, partial } = require('./helper')
 
 const Seneca = require('seneca')
 const Plugin = require('..')
@@ -38,7 +38,7 @@ describe('role', () => {
     partial(own, { id: foo.id, owner_id: 'u0' })
 
     const notOwned = await u1.entity('sys/foo').load$(foo.id)
-    expect(notOwned).to.equal(null)
+    assert.equal(notOwned, null)
   })
 
 
@@ -91,12 +91,12 @@ describe('role', () => {
     })
 
     const load = await member.entity('sys/bar').load$('any-id')
-    expect(load).to.equal(null)
+    assert.equal(load, null)
 
     const list = await member.entity('sys/bar').list$()
-    expect(list).to.equal([])
+    assert.deepEqual(list, [])
 
-    await rejects(member.entity('sys/bar').save$({ x: 1 }), { code: 'role-entity-not-allowed' })
+    await assert.rejects(member.entity('sys/bar').save$({ x: 1 }), { code: 'role-entity-not-allowed' })
   })
 
 
@@ -124,7 +124,7 @@ describe('role', () => {
     const read = await member.entity('sys/foo').load$(seed.id)
     partial(read, { id: seed.id, owner_id: 'u0' })
 
-    await rejects(member.entity('sys/foo').save$({ y: 2 }), { code: 'role-entity-not-allowed' })
+    await assert.rejects(member.entity('sys/foo').save$({ y: 2 }), { code: 'role-entity-not-allowed' })
   })
 
 
@@ -191,7 +191,7 @@ describe('role', () => {
     partial(pub, { owner_id: 'u0' })
 
     // sys/note stays own-rows: u1 cannot read u0's note.
-    expect(await u1.entity('sys/note').load$(note.id)).to.equal(null)
+    assert.equal(await u1.entity('sys/note').load$(note.id), null)
 
     // sys/public relaxes the owner field: u1 reads u0's public row.
     partial(await u1.entity('sys/public').load$(pub.id), { id: pub.id, owner_id: 'u0' })
@@ -257,7 +257,7 @@ describe('role', () => {
       custom: { sysowner: { owner_id: 'u1', role: 'member' } }
     })
     const notOwned = await u1.entity('sys/foo').load$(foo.id)
-    expect(notOwned).to.equal(null)
+    assert.equal(notOwned, null)
   })
 
 
@@ -282,7 +282,7 @@ describe('role', () => {
     partial(foo, { x: 1, owner_id: 'u0' })
 
     const notOwned = await u1.entity('sys/foo').load$(foo.id)
-    expect(notOwned).to.equal(null)
+    assert.equal(notOwned, null)
   })
 
 
@@ -309,9 +309,9 @@ describe('role', () => {
     })
 
     // unknown role: no permissions, even though member exists
-    expect(await unknown.entity('sys/foo').load$('any-id')).to.equal(null)
-    expect(await unknown.entity('sys/foo').list$()).to.equal([])
-    await rejects(unknown.entity('sys/foo').save$({ x: 1 }), { code: 'role-entity-not-allowed' })
+    assert.equal(await unknown.entity('sys/foo').load$('any-id'), null)
+    assert.deepEqual(await unknown.entity('sys/foo').list$(), [])
+    await assert.rejects(unknown.entity('sys/foo').save$({ x: 1 }), { code: 'role-entity-not-allowed' })
 
     // absent role resolves to defaultRole (member)
     const foo = await absent.entity('sys/foo').save$({ x: 2 })
@@ -345,8 +345,8 @@ describe('role', () => {
     partial(foo, { x: 1, owner_id: 'u0' })
 
     // unknown role denied entirely
-    expect(await unknown.entity('sys/foo').load$('any-id')).to.equal(null)
-    expect(await unknown.entity('sys/foo').list$()).to.equal([])
-    await rejects(unknown.entity('sys/foo').save$({ x: 2 }), { code: 'role-entity-not-allowed' })
+    assert.equal(await unknown.entity('sys/foo').load$('any-id'), null)
+    assert.deepEqual(await unknown.entity('sys/foo').list$(), [])
+    await assert.rejects(unknown.entity('sys/foo').save$({ x: 2 }), { code: 'role-entity-not-allowed' })
   })
 })

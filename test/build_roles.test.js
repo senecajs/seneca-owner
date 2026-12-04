@@ -2,7 +2,7 @@
 'use strict'
 
 const { describe, test } = require('node:test')
-const { expect } = require('@hapi/code')
+const assert = require('node:assert/strict')
 
 const { LOG } = require('./helper')
 
@@ -43,12 +43,12 @@ describe('build_roles', () => {
     })
 
     // editor has no inherits: only its own grant, no member baseline.
-    expect(grantFor(compiled, 'editor', 'sys', 'doc')).to.equal(ALL)
-    expect(grantFor(compiled, 'editor', 'sys', 'note')).to.equal(null)
+    assert.deepEqual(grantFor(compiled, 'editor', 'sys', 'doc'), ALL)
+    assert.equal(grantFor(compiled, 'editor', 'sys', 'note'), null)
 
     // member has only its own grant.
-    expect(grantFor(compiled, 'member', 'sys', 'note')).to.equal(ALL)
-    expect(grantFor(compiled, 'member', 'sys', 'doc')).to.equal(null)
+    assert.deepEqual(grantFor(compiled, 'member', 'sys', 'note'), ALL)
+    assert.equal(grantFor(compiled, 'member', 'sys', 'doc'), null)
   })
 
 
@@ -58,8 +58,8 @@ describe('build_roles', () => {
       editor: { inherits: ['member'], grants: [{ entity: 'sys/doc' }] }
     })
 
-    expect(grantFor(compiled, 'editor', 'sys', 'doc')).to.equal(ALL)
-    expect(grantFor(compiled, 'editor', 'sys', 'note')).to.equal(ALL)
+    assert.deepEqual(grantFor(compiled, 'editor', 'sys', 'doc'), ALL)
+    assert.deepEqual(grantFor(compiled, 'editor', 'sys', 'note'), ALL)
   })
 
 
@@ -72,10 +72,10 @@ describe('build_roles', () => {
     })
 
     // super = own + editor(+member) + billing(+member): full union, no dupes.
-    expect(grantFor(compiled, 'super', 'sys', 'audit')).to.equal(ALL)
-    expect(grantFor(compiled, 'super', 'sys', 'doc')).to.equal(ALL)
-    expect(grantFor(compiled, 'super', 'sys', 'invoice')).to.equal(ALL)
-    expect(grantFor(compiled, 'super', 'sys', 'note')).to.equal(ALL)
+    assert.deepEqual(grantFor(compiled, 'super', 'sys', 'audit'), ALL)
+    assert.deepEqual(grantFor(compiled, 'super', 'sys', 'doc'), ALL)
+    assert.deepEqual(grantFor(compiled, 'super', 'sys', 'invoice'), ALL)
+    assert.deepEqual(grantFor(compiled, 'super', 'sys', 'note'), ALL)
   })
 
 
@@ -86,8 +86,8 @@ describe('build_roles', () => {
     })
 
     // specific sys/doc grant unions the inherited wildcard, not shadows it.
-    expect(grantFor(compiled, 'editor', 'sys', 'doc')).to.equal(['load', 'save'])
-    expect(grantFor(compiled, 'editor', 'sys', 'other')).to.equal(['load'])
+    assert.deepEqual(grantFor(compiled, 'editor', 'sys', 'doc'), ['load', 'save'])
+    assert.deepEqual(grantFor(compiled, 'editor', 'sys', 'other'), ['load'])
   })
 
 
@@ -102,8 +102,8 @@ describe('build_roles', () => {
     })
 
     // sys/doc folds in the broader sys/* ops; other sys entities keep them too.
-    expect(grantFor(compiled, 'reader', 'sys', 'doc')).to.equal(['list', 'load', 'save'])
-    expect(grantFor(compiled, 'reader', 'sys', 'note')).to.equal(['list', 'load'])
+    assert.deepEqual(grantFor(compiled, 'reader', 'sys', 'doc'), ['list', 'load', 'save'])
+    assert.deepEqual(grantFor(compiled, 'reader', 'sys', 'note'), ['list', 'load'])
   })
 
 
@@ -120,7 +120,7 @@ describe('build_roles', () => {
 
     // sys/doc is covered by both '*' and 'sys/*'; the narrower sys/* spec wins.
     const g = compiled.reader.find({ base: 'sys', name: 'doc' })
-    expect(g.spec.read.owner_id).to.equal(false)
+    assert.equal(g.spec.read.owner_id, false)
   })
 
 
@@ -132,11 +132,11 @@ describe('build_roles', () => {
     })
 
     // editor and auditor both inherit only member, never each other.
-    expect(grantFor(compiled, 'editor', 'sys', 'log')).to.equal(null)
-    expect(grantFor(compiled, 'auditor', 'sys', 'doc')).to.equal(null)
+    assert.equal(grantFor(compiled, 'editor', 'sys', 'log'), null)
+    assert.equal(grantFor(compiled, 'auditor', 'sys', 'doc'), null)
 
     // and restricting one does not widen the other
-    expect(grantFor(compiled, 'auditor', 'sys', 'log')).to.equal(['list', 'load'])
+    assert.deepEqual(grantFor(compiled, 'auditor', 'sys', 'log'), ['list', 'load'])
   })
 
 
@@ -150,8 +150,8 @@ describe('build_roles', () => {
     })
 
     // own fragment applied last: opener relaxes the field member enforced.
-    expect(compiled.opener.find({ base: 'sys', name: 'doc' }).spec.read.owner_id).to.equal(false)
-    expect(compiled.member.find({ base: 'sys', name: 'doc' }).spec.read.owner_id).to.equal(true)
+    assert.equal(compiled.opener.find({ base: 'sys', name: 'doc' }).spec.read.owner_id, false)
+    assert.equal(compiled.member.find({ base: 'sys', name: 'doc' }).spec.read.owner_id, true)
   })
 
 
@@ -163,20 +163,20 @@ describe('build_roles', () => {
 
     // admin scope relaxes owner_id on inherited grants too...
     const adminNote = compiled.admin.find({ base: 'sys', name: 'note' })
-    expect(adminNote.spec.read.owner_id).to.equal(false)
-    expect(adminNote.spec.write.owner_id).to.equal(false)
+    assert.equal(adminNote.spec.read.owner_id, false)
+    assert.equal(adminNote.spec.write.owner_id, false)
 
     // member (no scope) keeps enforcing it.
     const memberNote = compiled.member.find({ base: 'sys', name: 'note' })
-    expect(memberNote.spec.read?.owner_id).to.not.equal(false)
+    assert.notEqual(memberNote.spec.read?.owner_id, false)
   })
 
 
   test('scope-naming-unknown-axis-throws', () => {
-    expect(() => compile({
+    assert.throws(() => compile({
       member: { grants: [{ entity: 'sys/note' }] },
       admin: { scope: 'nope', grants: [{ entity: '*' }] }
-    })).to.throw(/role-scope-unknown/)
+    }), { message: /role-scope-unknown/ })
   })
 
 
@@ -188,26 +188,26 @@ describe('build_roles', () => {
 
     // scope:'org_id' relaxes the owner axis but keeps the tenant axis enforced.
     const g = compiled.admin.find({ base: 'sys', name: 'note' })
-    expect(g.spec.read.owner_id).to.equal(false)
-    expect(g.spec.write.owner_id).to.equal(false)
-    expect(g.spec.read.org_id).to.not.equal(false)
-    expect(g.spec.write.org_id).to.not.equal(false)
+    assert.equal(g.spec.read.owner_id, false)
+    assert.equal(g.spec.write.owner_id, false)
+    assert.notEqual(g.spec.read.org_id, false)
+    assert.notEqual(g.spec.write.org_id, false)
   })
 
 
   test('cycle-in-inherit-graph-throws', () => {
-    expect(() => compile({
+    assert.throws(() => compile({
       member: { grants: [{ entity: 'sys/note' }] },
       a: { inherits: ['b'], grants: [] },
       b: { inherits: ['a'], grants: [] }
-    })).to.throw(/role-inherit-cycle/)
+    }), { message: /role-inherit-cycle/ })
   })
 
 
   test('unknown-parent-throws', () => {
-    expect(() => compile({
+    assert.throws(() => compile({
       member: { grants: [{ entity: 'sys/note' }] },
       editor: { inherits: ['ghost'], grants: [{ entity: 'sys/doc' }] }
-    })).to.throw(/role-inherit-unknown/)
+    }), { message: /role-inherit-unknown/ })
   })
 })

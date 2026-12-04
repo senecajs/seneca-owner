@@ -2,7 +2,7 @@
 'use strict'
 
 const { describe, test } = require('node:test')
-const { expect } = require('@hapi/code')
+const assert = require('node:assert/strict')
 const { LOG, partial } = require('./helper')
 
 const Util = require('util')
@@ -25,20 +25,20 @@ describe('refine_query', function () {
     // injects q if needed
     refine_query(s0, m0, qp0, p0, o0, intern, {})
     // console.log(m0)
-    expect(m0).to.equal({ q: { w: 1 } })
+    assert.deepEqual(m0, { q: { w: 1 } })
 
     // extends existing q
     let m1 = { q: { z: 2 } }
     refine_query(s0, m1, qp0, p0, o0, intern, {})
     // console.log(m0)
-    expect(m1).to.equal({ q: { w: 1, z: 2 } })
+    assert.deepEqual(m1, { q: { w: 1, z: 2 } })
 
     // ignore field
     let m2 = {}
     let o1 = { w: null }
     refine_query(s0, m2, qp0, p0, o1, intern, {})
     //console.log(m2)
-    expect(m2).to.equal({ q: {} })
+    assert.deepEqual(m2, { q: {} })
 
     // public - field p_w true => don't use 'w' check
     let m3 = { q: { p_w: true } }
@@ -46,7 +46,7 @@ describe('refine_query', function () {
     p1.public.read.w = 'p_w'
     refine_query(s0, m3, qp0, p1, o0, intern, {})
     //console.log(m3)
-    expect(m3).to.equal({ q: { p_w: true } })
+    assert.deepEqual(m3, { q: { p_w: true } })
 
     // public - field is_public true => don't use any checks
     let m4 = { q: { is_public: true } }
@@ -54,13 +54,13 @@ describe('refine_query', function () {
     p2.public.read['*'] = 'is_public'
     refine_query(s0, m4, qp0, p2, o0, intern, {})
     //console.log(m4)
-    expect(m4).to.equal({ q: { is_public: true } })
+    assert.deepEqual(m4, { q: { is_public: true } })
 
     // public - field is_public not present => use checks
     let m5 = {}
     refine_query(s0, m5, qp0, p2, o0, intern, {})
     //console.log(m5)
-    expect(m5).to.equal({ q: { w: 1 } })
+    assert.deepEqual(m5, { q: { w: 1 } })
   })
 
   test('read-query-multiple', async () => {
@@ -70,17 +70,17 @@ describe('refine_query', function () {
 
     // injects q if needed
     refine_query(s0, m0, qp0, p0, o0, intern, {})
-    expect(m0).to.equal({ q: { w: [1, 2] } })
+    assert.deepEqual(m0, { q: { w: [1, 2] } })
 
     // extends existing q
     let m1 = { q: { z: 2 } }
     refine_query(s0, m1, qp0, p0, o0, intern, {})
-    expect(m1).to.equal({ q: { w: [1, 2], z: 2 } })
+    assert.deepEqual(m1, { q: { w: [1, 2], z: 2 } })
 
     // allows valid existing q - single
     let m2 = { q: { w: 1 } }
     refine_query(s0, m2, qp0, p0, o0, intern, {})
-    expect(m2).to.equal({ q: { w: 1 } })
+    assert.deepEqual(m2, { q: { w: 1 } })
 
     // rejects invalid existing q - single
     let m3 = { q: { w: 3 } }
@@ -88,7 +88,7 @@ describe('refine_query', function () {
       refine_query(s0, m3, qp0, p0, o0, intern, {})
       Code.fail()
     } catch (e) {
-      expect(e.code).to.equal('field-not-valid')
+      assert.equal(e.code, 'field-not-valid')
       partial(e.details, {
         bad_query_val: 3,
         field: 'w',
@@ -100,12 +100,12 @@ describe('refine_query', function () {
     // allows valid existing q - multiple
     let m4 = { q: { w: [2] } }
     refine_query(s0, m4, qp0, p0, o0, intern, {})
-    expect(m4).to.equal({ q: { w: [2] } })
+    assert.deepEqual(m4, { q: { w: [2] } })
 
     // allows valid existing q - multiple
     let m5 = { q: { w: [1, 2] } }
     refine_query(s0, m5, qp0, p0, o0, intern, {})
-    expect(m5).to.equal({ q: { w: [1, 2] } })
+    assert.deepEqual(m5, { q: { w: [1, 2] } })
 
     // rejects invalid existing q - multiple
     let m6 = { q: { w: [1, 3] } }
@@ -113,7 +113,7 @@ describe('refine_query', function () {
       refine_query(s0, m6, qp0, p0, o0, intern, {})
       Code.fail()
     } catch (e) {
-      expect(e.code).to.equal('field-values-not-valid')
+      assert.equal(e.code, 'field-values-not-valid')
       partial(e.details, {
         field: 'w',
         bad_query_val: 3,
@@ -127,6 +127,6 @@ describe('refine_query', function () {
     let o1 = { w: null }
     refine_query(s0, m7, qp0, p0, o1, intern, {})
     //console.log(m2)
-    expect(m7).to.equal({ q: {} })
+    assert.deepEqual(m7, { q: {} })
   })
 })

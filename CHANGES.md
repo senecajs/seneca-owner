@@ -25,3 +25,9 @@ git history.
 * `seneca.util.deepextend` is replaced by `seneca.util.deep` (D2), so
   the plugin prints no deprecation warning.
 * Node.js 24 or later (`engines.node` `>=24`), as before.
+* The tests use `node:assert/strict` instead of `@hapi/code`, which is
+  removed. `equal` is `equal` or `deepEqual`, `throw` is `assert.throws`
+  with the error message, and the `rejects` helper is replaced by
+  `assert.rejects` with the error code. The `partial` helper uses
+  `node:assert/strict`. The 55 tests are the same. The repository has an
+  `.nvmrc` that selects Node.js 24.

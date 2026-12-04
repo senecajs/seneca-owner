@@ -32,7 +32,7 @@ gateway or auth layer has put on `meta.custom` (`sysowner` by default).
 | [`src/refine_query.ts`](src/refine_query.ts) | Rewrites a query to the owner's field values; handles multi-value axes and public-read flags. |
 | [`src/OwnerDoc.ts`](src/OwnerDoc.ts) | `@seneca/doc` descriptions. Currently empty and not wired into the plugin return — see [rough edges](#rough-edges). |
 | `dist/` | Build output (`tsc -d`). **Committed and imported by the tests** via `require('..')` → `package.main` → `dist/Owner.js`. |
-| [`test/`](test/) | `node:test` suites, one dimension per file. `test/helper.js` holds `partial`, `rejects` and `LOG`. |
+| [`test/`](test/) | `node:test` suites, one dimension per file. `test/helper.js` holds `partial` and `LOG`. |
 | [`test/readme.js`](test/readme.js) | The README Quick Example, runnable (`node test/readme.js`). Keep it in step with the README. |
 | [`docs/`](docs/) | The four Diátaxis documents. |
 | [`ci/`](ci/) | Dormant release workflow plus [`ci/README.md`](ci/README.md), which explains the publishing story (worth reading before any release work). |
@@ -63,8 +63,8 @@ Tests run Seneca in test mode with logging silenced (`.test(LOG)`, where
 `LOG` comes from `test/helper.js`), because many of them deliberately
 trigger denials and Seneca logs each expected error with a full stack
 trace. Set `SENECA_TEST_LOG` to any Seneca log level to see them again.
-Assert on denials by `err.code` via the `rejects` helper — never on log
-output.
+Assert on denials by `err.code` with `assert.rejects(promise, { code })`,
+never on log output.
 
 CI (`.github/workflows/build.yml`) runs `npm install`, `npm run build`,
 `npm test` on Ubuntu/Windows/macOS with Node 24.
@@ -139,9 +139,10 @@ intended behaviour — do not soften those into per-message failures.
 
 ## Tests
 
-- `node:test` (`describe`/`test`) with `@hapi/code` `expect`, plus
-  `partial` (partial deep equality) and `rejects` (assert `err.code`)
-  from `test/helper.js`.
+- `node:test` (`describe`/`test`) with `node:assert/strict`, plus
+  `partial` (partial deep equality, with a length check for arrays) from
+  `test/helper.js`. Denials are asserted with
+  `assert.rejects(promise, { code })`.
 - One dimension per file: `basic`, `gateway`, `role`, `hierarchy`,
   `tenant_key`, `permission`, `convention`, `default_roles`,
   `build_roles` (unit-tests the compiler directly), `refine_query`

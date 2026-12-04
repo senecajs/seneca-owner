@@ -2,7 +2,7 @@
 'use strict'
 
 const { describe, test } = require('node:test')
-const { expect } = require('@hapi/code')
+const assert = require('node:assert/strict')
 const { LOG, partial } = require('./helper')
 
 const Util = require('util')
@@ -102,8 +102,8 @@ describe('owner', function () {
   test('happy', (t, fin) => {
     make_bar_instance(fin).ready(function () {
       this.act('role:foo,add:bar', function (err, out) {
-        expect(out.usr).to.equal('alice')
-        expect(out.org).to.equal('wonderland')
+        assert.equal(out.usr, 'alice')
+        assert.equal(out.org, 'wonderland')
         fin()
       })
     })
@@ -118,8 +118,8 @@ describe('owner', function () {
       
       this.act('role:foo,add:bar', function (err, out) {
         this.act('role:foo,load:bar', { id: out.id }, function (err, out) {
-          expect(out.usr).to.equal('alice')
-          expect(out.org).to.equal('wonderland')
+          assert.equal(out.usr, 'alice')
+          assert.equal(out.org, 'wonderland')
 
           var bob_instance = this.root.delegate(null, {
             custom: {
@@ -135,7 +135,7 @@ describe('owner', function () {
             'role:foo,load:bar',
             { id: out.id },
             function (err, out) {
-              expect(out).to.equal(null)
+              assert.equal(out, null)
               fin(err)
             }
           )
@@ -188,8 +188,8 @@ describe('owner', function () {
           'role:foo,add:bar',
           { data: { d: 4, w: 3 } },
           function (err, bar4) {
-            expect(err).to.not.equal(undefined)
-            expect(err.code).to.equal('create-not-allowed')
+            assert.notEqual(err, undefined)
+            assert.equal(err.code, 'create-not-allowed')
           }
         )
         .ready(function () {
@@ -197,20 +197,20 @@ describe('owner', function () {
 
             .act('role:foo,load:bar', { id: tmp.bar1.id }, function (err, out) {
               if (err) return fin(err)
-              expect(out).to.not.equal(undefined)
-              expect(out.w).to.equal(null)
+              assert.notEqual(out, undefined)
+              assert.equal(out.w, null)
             })
 
             .act('role:foo,load:bar', { id: tmp.bar2.id }, function (err, out) {
               if (err) return fin(err)
-              expect(out).to.not.equal(undefined)
-              expect(out.w).to.equal(1)
+              assert.notEqual(out, undefined)
+              assert.equal(out.w, 1)
             })
 
             .act('role:foo,load:bar', { id: tmp.bar3.id }, function (err, out) {
               if (err) return fin(err)
-              expect(out).to.not.equal(undefined)
-              expect(out.w).to.equal(2)
+              assert.notEqual(out, undefined)
+              assert.equal(out.w, 2)
             })
 
             .ready(fin)
@@ -268,17 +268,17 @@ describe('owner', function () {
 
             // w=1,s=3 => can read
             .act('role:foo,load:bar', { id: tmp.bar1.id }, function (err, out) {
-              expect(out.w).to.equal(1)
+              assert.equal(out.w, 1)
             })
 
             // w=2,s=3 => can't read
             .act('role:foo,load:bar', { id: tmp.bar2.id }, function (err, out) {
-              expect(out).to.equal(null)
+              assert.equal(out, null)
             })
 
             // w=1,s=4 => can't read
             .act('role:foo,load:bar', { id: tmp.bar3.id }, function (err, out) {
-              expect(out).to.equal(null)
+              assert.equal(out, null)
             })
 
             .ready(fin)
@@ -293,8 +293,8 @@ describe('owner', function () {
     }).ready(function () {
       this.act('role:foo,add:bar', { data: { w: 1 } }, function (err, out) {
         this.act('role:foo,load:bar', { id: out.id }, function (err, out) {
-          expect(out.usr).to.equal('alice')
-          expect(out.org).to.equal('wonderland')
+          assert.equal(out.usr, 'alice')
+          assert.equal(out.org, 'wonderland')
 
           var bob_instance = this.root.delegate(null, {
             custom: {
@@ -310,8 +310,8 @@ describe('owner', function () {
             'role:foo,load:bar',
             { id: out.id },
             function (err, out) {
-              expect(out.usr).to.equal('alice')
-              expect(out.org).to.equal('wonderland')
+              assert.equal(out.usr, 'alice')
+              assert.equal(out.org, 'wonderland')
 
               fin()
             }
@@ -325,8 +325,8 @@ describe('owner', function () {
     make_bar_instance(fin).ready(function () {
       this.act('role:foo,add:bar', function (err, out) {
         this.act('role:foo,load:bar', { id: out.id }, function (err, out) {
-          expect(out.usr).to.equal('alice')
-          expect(out.org).to.equal('wonderland')
+          assert.equal(out.usr, 'alice')
+          assert.equal(out.org, 'wonderland')
 
           var admin_instance = this.root.delegate(null, {
             custom: {
@@ -343,9 +343,9 @@ describe('owner', function () {
             'role:foo,load:bar',
             { y: 1, id: out.id },
             function (err, out) {
-              expect(out).to.not.equal(undefined)
-              expect(out.usr).to.equal('alice')
-              expect(out.org).to.equal('wonderland')
+              assert.notEqual(out, undefined)
+              assert.equal(out.usr, 'alice')
+              assert.equal(out.org, 'wonderland')
               fin()
             }
           )
@@ -358,9 +358,9 @@ describe('owner', function () {
     var spec = { inject: { usr: false } }
     make_bar_instance(fin, spec).ready(function () {
       this.act('role:foo,add:bar', function (err, out) {
-        expect(err).to.equal(null)
-        expect(out.usr).to.equal(undefined)
-        expect(out.org).to.equal('wonderland')
+        assert.equal(err, null)
+        assert.equal(out.usr, undefined)
+        assert.equal(out.org, 'wonderland')
         fin()
       })
     })
@@ -370,9 +370,9 @@ describe('owner', function () {
     var spec = { inject: { org: false } }
     make_bar_instance(fin, spec).ready(function () {
       this.act('role:foo,add:bar', function (err, out) {
-        expect(err).to.equal(null)
-        expect(out.usr).to.equal('alice')
-        expect(out.org).to.equal(undefined)
+        assert.equal(err, null)
+        assert.equal(out.usr, 'alice')
+        assert.equal(out.org, undefined)
         fin()
       })
     })
@@ -382,9 +382,9 @@ describe('owner', function () {
     var spec = { inject: { usr: false, org: false } }
     make_bar_instance(fin, spec).ready(function () {
       this.act('role:foo,add:bar', function (err, out) {
-        expect(err).to.equal(null)
-        expect(out.usr).to.equal(undefined)
-        expect(out.org).to.equal(undefined)
+        assert.equal(err, null)
+        assert.equal(out.usr, undefined)
+        assert.equal(out.org, undefined)
         fin()
       })
     })
@@ -394,9 +394,9 @@ describe('owner', function () {
     var spec = { inject: { zed: true } }
     make_bar_instance(fin, spec).ready(function () {
       this.act('role:foo,add:bar', function (err, out) {
-        expect(out.usr).to.equal('alice')
-        expect(out.org).to.equal('wonderland')
-        expect(out.zed).to.equal(undefined)
+        assert.equal(out.usr, 'alice')
+        assert.equal(out.org, 'wonderland')
+        assert.equal(out.zed, undefined)
         fin()
       })
     })
@@ -1171,7 +1171,7 @@ describe('owner', function () {
                   d999.save$(function (err) {
                     console.log('QQQ', err)
                     
-                    expect(err.code).to.equal('save-not-found')
+                    assert.equal(err.code, 'save-not-found')
                     done()
                   })
                 })
@@ -1597,16 +1597,16 @@ describe('owner', function () {
         var spec0 = Plugin.intern.make_spec({ write: { usr: true, org: false } })
         partial(spec0, { write: { usr: true, org: false } })
 
-        expect(Plugin.intern.match('a', 'a')).to.equal(true)
-        expect(Plugin.intern.match('a', 'b')).to.equal(false)
-        expect(Plugin.intern.match(null, 'a')).to.equal(false)
-        expect(Plugin.intern.match([], 'a')).to.equal(false)
-        expect(Plugin.intern.match(['a'], 'a')).to.equal(true)
-        expect(Plugin.intern.match(['a'], null)).to.equal(false)
-        expect(Plugin.intern.match(['a', 'x'], 'a')).to.equal(true)
-        expect(Plugin.intern.match(['x', 'a'], 'a')).to.equal(true)
-        expect(Plugin.intern.match(['x', 'a'], 'b')).to.equal(false)
-        expect(Plugin.intern.match(['x', 'a'], null)).to.equal(false)
+        assert.equal(Plugin.intern.match('a', 'a'), true)
+        assert.equal(Plugin.intern.match('a', 'b'), false)
+        assert.equal(Plugin.intern.match(null, 'a'), false)
+        assert.equal(Plugin.intern.match([], 'a'), false)
+        assert.equal(Plugin.intern.match(['a'], 'a'), true)
+        assert.equal(Plugin.intern.match(['a'], null), false)
+        assert.equal(Plugin.intern.match(['a', 'x'], 'a'), true)
+        assert.equal(Plugin.intern.match(['x', 'a'], 'a'), true)
+        assert.equal(Plugin.intern.match(['x', 'a'], 'b'), false)
+        assert.equal(Plugin.intern.match(['x', 'a'], null), false)
 
         fin()
       })
@@ -1617,13 +1617,13 @@ describe('owner', function () {
 function allowed(mark, data) {
   return function (err, out) {
     //console.log('ALLOWED '+mark)
-    expect(err).to.equal(null)
+    assert.equal(err, null)
 
     if (null !== data) {
-      expect(out).to.not.equal(undefined)
+      assert.notEqual(out, undefined)
 
       if ('string' === typeof data) {
-        expect(out.map((x) => '' + x.d).join('')).to.equal(data)
+        assert.equal(out.map((x) => '' + x.d).join(''), data)
       } else {
         partial(out, data)
       }
@@ -1634,9 +1634,9 @@ function allowed(mark, data) {
 function denied(mark, err_code) {
   return function (err, out) {
     // console.log('DENIED  '+mark)
-    expect(out).to.equal(null)
+    assert.equal(out, null)
     if (err_code) {
-      expect(err.code).to.equal(err_code)
+      assert.equal(err.code, err_code)
     }
   }
 }

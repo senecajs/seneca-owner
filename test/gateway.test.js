@@ -2,7 +2,7 @@
 'use strict'
 
 const { describe, test } = require('node:test')
-const { expect } = require('@hapi/code')
+const assert = require('node:assert/strict')
 const { LOG, partial } = require('./helper')
 
 const Util = require('util')
@@ -59,7 +59,7 @@ describe('gateway', () => {
     })
     let f0u1r = await su1.entity('foo').load$(f0u0.id)
     // console.log(f0u1r) // null as not owned
-    expect(f0u1r).to.equal(null)
+    assert.equal(f0u1r, null)
 
     await su1.entity('foo').save$({x:3})
     await su1.entity('foo').save$({x:4})
@@ -93,7 +93,7 @@ describe('gateway', () => {
     // Now it's gone
     await su0.entity('foo').remove$(f0u0.id)
     let f0u0dd = await su0.entity('foo').load$(f0u0.id)
-    expect(f0u0dd).to.equal(null)
+    assert.equal(f0u0dd, null)
 
     const listsu0d = await su0.entity('foo').list$()
     // console.log(listsu0)
@@ -146,7 +146,7 @@ describe('gateway', () => {
     let q0u0 = await su0.entity('qaz').save$({y:1})
     // console.log(q0u0)
     partial(q0u0, {y:1})
-    expect(q0u0.owner_id).to.equal(undefined)
+    assert.equal(q0u0.owner_id, undefined)
 
     // TODO: fix explain
     let exp = []
@@ -154,14 +154,14 @@ describe('gateway', () => {
     // console.log(q1u0)
     // console.log('EXPLAIN', exp)
     partial(q1u0, {y:1})
-    expect(q1u0.owner_id).to.equal(undefined)
+    assert.equal(q1u0.owner_id, undefined)
     
     exp = []
     let q2u0 = await s0.post({b:1,y:11,explain$:exp})
     // console.log(q2u0)
     // console.log('EXPLAIN', q2u0, exp)
     partial(q2u0, {y:11})
-    expect(q2u0.owner_id).to.equal(undefined)
+    assert.equal(q2u0.owner_id, undefined)
     partial(exp[3], {
       msgpat: { sys: 'entity' },
       ignored: true,
