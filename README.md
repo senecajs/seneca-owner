@@ -280,6 +280,9 @@ changes, update the matching document as well as the tests.
 
 ### Running tests
 
+The tests run on the Node.js test runner (`node:test`) with
+`node:assert/strict`, on Node.js 24 or later (`.nvmrc` selects 24):
+
 ```sh
 npm run test
 ```

@@ -2,8 +2,8 @@
 'use strict'
 
 const { describe, test } = require('node:test')
-const { expect } = require('@hapi/code')
-const { LOG, partial, rejects } = require('./helper')
+const assert = require('node:assert/strict')
+const { LOG, partial } = require('./helper')
 
 const Seneca = require('seneca')
 const Plugin = require('..')
@@ -50,18 +50,18 @@ describe('permission', () => {
     partial(await a0.entity('sys/note').load$(noteA0.id), { id: noteA0.id, owner_id: 'a0' })
 
     // Same tenant, different owner => denied.
-    expect(await a1.entity('sys/note').load$(noteA0.id)).to.equal(null)
-    expect(await a1.entity('sys/secret').load$(secretA0.id)).to.equal(null)
+    assert.equal(await a1.entity('sys/note').load$(noteA0.id), null)
+    assert.equal(await a1.entity('sys/secret').load$(secretA0.id), null)
 
     // Different tenant => denied both ways.
-    expect(await b0.entity('sys/note').load$(noteA0.id)).to.equal(null)
-    expect(await a0.entity('sys/note').load$(noteB0.id)).to.equal(null)
+    assert.equal(await b0.entity('sys/note').load$(noteA0.id), null)
+    assert.equal(await a0.entity('sys/note').load$(noteB0.id), null)
 
     // Lists never leak across the owner/org boundary.
     const listA1 = await a1.entity('sys/note').list$()
-    expect(listA1.find((r) => r.id === noteA0.id)).to.equal(undefined)
+    assert.equal(listA1.find((r) => r.id === noteA0.id), undefined)
     const listB0 = await b0.entity('sys/note').list$()
-    expect(listB0.every((r) => r.org_id === 'B')).to.equal(true)
+    assert.equal(listB0.every((r) => r.org_id === 'B'), true)
   })
 
 
@@ -112,18 +112,18 @@ describe('permission', () => {
     // member: read granted on its own doc, but write denied.
     const own = await s0.entity('sys/doc').save$({ owner_id: 'u0', org_id: 'A', t: 'x' })
     partial(await member.entity('sys/doc').load$(own.id), { id: own.id, owner_id: 'u0' })
-    await rejects(member.entity('sys/doc').save$({ t: 'y' }), { code: 'role-entity-not-allowed' })
+    await assert.rejects(member.entity('sys/doc').save$({ t: 'y' }), { code: 'role-entity-not-allowed' })
 
     // Bad actor: editor cannot reach the senior-only sys/audit entity.
-    expect(await editor.entity('sys/audit').load$(audit.id)).to.equal(null)
-    expect(await editor.entity('sys/audit').list$()).to.equal([])
-    await rejects(editor.entity('sys/audit').save$({ t: 'z' }), { code: 'role-entity-not-allowed' })
+    assert.equal(await editor.entity('sys/audit').load$(audit.id), null)
+    assert.deepEqual(await editor.entity('sys/audit').list$(), [])
+    await assert.rejects(editor.entity('sys/audit').save$({ t: 'z' }), { code: 'role-entity-not-allowed' })
 
     // Bad actor: an entity granted to no role is denied for everyone.
     for (const actor of [member, editor, admin]) {
-      expect(await actor.entity('sys/secret').load$('any-id')).to.equal(null)
-      expect(await actor.entity('sys/secret').list$()).to.equal([])
-      await rejects(actor.entity('sys/secret').save$({ t: 'q' }), { code: 'role-entity-not-allowed' })
+      assert.equal(await actor.entity('sys/secret').load$('any-id'), null)
+      assert.deepEqual(await actor.entity('sys/secret').list$(), [])
+      await assert.rejects(actor.entity('sys/secret').save$({ t: 'q' }), { code: 'role-entity-not-allowed' })
     }
   })
 })

@@ -3,7 +3,7 @@
 
 const Util = require('util')
 const { describe, test } = require('node:test')
-const { expect } = require('@hapi/code')
+const assert = require('node:assert/strict')
 const { LOG, partial } = require('./helper')
 
 const Seneca = require('seneca')
@@ -54,7 +54,7 @@ describe('basic', () => {
     })
     let f0u1r = await su1.entity('foo').load$(f0u0.id)
     // console.log(f0u1r) // null as not owned
-    expect(f0u1r).to.equal(null)
+    assert.equal(f0u1r, null)
 
     await su1.entity('foo').save$({x:3})
     await su1.entity('foo').save$({x:4})

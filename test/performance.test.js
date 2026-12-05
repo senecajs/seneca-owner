@@ -2,7 +2,7 @@
 'use strict'
 
 const { describe, test } = require('node:test')
-const { expect } = require('@hapi/code')
+const assert = require('node:assert/strict')
 
 const { LOG } = require('./helper')
 
@@ -74,8 +74,8 @@ describe('performance', () => {
 
     // correctness under load: role-scoped list still returns own rows only
     const own = await member.entity('sys/doc').list$()
-    expect(own.length).to.equal(rowsPerOwner)
-    expect(own.every((r) => r.owner_id === 'u0')).to.equal(true)
+    assert.equal(own.length, rowsPerOwner)
+    assert.equal(own.every((r) => r.owner_id === 'u0'), true)
 
     const opCount = 200
 
@@ -104,7 +104,7 @@ describe('performance', () => {
       ` (${owners * rowsPerOwner} rows, ${opCount} ops)`
     )
 
-    expect(overheadRatio).to.be.below(maxOverheadRatio)
+    assert.ok(overheadRatio < maxOverheadRatio)
   })
 
 
@@ -130,7 +130,7 @@ describe('performance', () => {
 
     for (let op = 0; op < opCount; op++) {
       const row = await member.entity('sys/doc').load$(seedRow.id)
-      expect(row.owner_id).to.equal('u0')
+      assert.equal(row.owner_id, 'u0')
     }
 
     const msPerOp = (Date.now() - startMs) / opCount
@@ -139,6 +139,6 @@ describe('performance', () => {
     console.log(`perf load$: ${msPerOp.toFixed(3)}ms/op (${owners * rowsPerOwner} rows, ${opCount} ops)`)
 
     // generous ceiling: point loads should not degrade with table size
-    expect(msPerOp).to.be.below(maxMsPerOp)
+    assert.ok(msPerOp < maxMsPerOp)
   })
 })

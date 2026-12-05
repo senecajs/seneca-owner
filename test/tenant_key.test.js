@@ -2,7 +2,7 @@
 'use strict'
 
 const { describe, test } = require('node:test')
-const { expect } = require('@hapi/code')
+const assert = require('node:assert/strict')
 const { LOG, partial } = require('./helper')
 
 const Seneca = require('seneca')
@@ -42,18 +42,18 @@ describe('tenant-key', () => {
     // save stamps the custom tenant field, not org_id
     const noteA = await memberA.entity('sys/note').save$({ x: 1 })
     partial(noteA, { x: 1, owner_id: 'u0', tenant_id: 'A' })
-    expect(noteA.org_id).to.equal(undefined)
+    assert.equal(noteA.org_id, undefined)
 
     const noteB = await memberB.entity('sys/note').save$({ x: 2 })
 
     // scope:'tenant_id' relaxes only the owner axis: admin sees a peer's row
     // within its own tenant, but the custom tenant axis still bounds it.
     partial(await adminA.entity('sys/note').load$(noteA.id), { id: noteA.id, owner_id: 'u0', tenant_id: 'A' })
-    expect(await adminA.entity('sys/note').load$(noteB.id)).to.equal(null)
+    assert.equal(await adminA.entity('sys/note').load$(noteB.id), null)
 
     const listA = await adminA.entity('sys/note').list$()
-    expect(listA.every((r) => r.tenant_id === 'A')).to.equal(true)
-    expect(listA.find((r) => r.id === noteB.id)).to.equal(undefined)
+    assert.equal(listA.every((r) => r.tenant_id === 'A'), true)
+    assert.equal(listA.find((r) => r.id === noteB.id), undefined)
   })
 
 
@@ -85,14 +85,14 @@ describe('tenant-key', () => {
     // default member is wildcard: own rows on any entity, stamped with tenant_id
     const note = await memberA.entity('qux/zed').save$({ x: 1 })
     partial(note, { owner_id: 'u0', tenant_id: 'A' })
-    expect(note.org_id).to.equal(undefined)
+    assert.equal(note.org_id, undefined)
 
     // owner + tenant axes enforced against the custom key
-    expect(await memberB.entity('qux/zed').load$(note.id)).to.equal(null)
+    assert.equal(await memberB.entity('qux/zed').load$(note.id), null)
 
     // admin reads across users within its tenant, never crossing tenant_id
     partial(await adminA.entity('qux/zed').load$(note.id), { id: note.id, tenant_id: 'A' })
-    expect(await adminB.entity('qux/zed').load$(note.id)).to.equal(null)
+    assert.equal(await adminB.entity('qux/zed').load$(note.id), null)
   })
 
 
@@ -133,6 +133,6 @@ describe('tenant-key', () => {
     // baz (scope:'tenant_id', wildcard): reads across users in its tenant only
     partial(await bazA.entity('foo/doc').load$(doc.id), { id: doc.id, tenant_id: 'A' })
     // never crosses the custom tenant axis
-    expect(await bazB.entity('foo/doc').load$(doc.id)).to.equal(null)
+    assert.equal(await bazB.entity('foo/doc').load$(doc.id), null)
   })
 })

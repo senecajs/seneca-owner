@@ -2,7 +2,7 @@
 'use strict'
 
 const { describe, test } = require('node:test')
-const { expect } = require('@hapi/code')
+const assert = require('node:assert/strict')
 const { LOG, partial } = require('./helper')
 
 const Seneca = require('seneca')
@@ -44,9 +44,9 @@ describe('default-roles', () => {
     partial(misc, { owner_id: 'u0', org_id: 'A' })
 
     // owner axis enforced: a same-tenant peer cannot see another member's row
-    expect(await memberA1.entity('sys/note').load$(note.id)).to.equal(null)
+    assert.equal(await memberA1.entity('sys/note').load$(note.id), null)
     // tenant axis enforced: a different tenant cannot see it either
-    expect(await memberB.entity('sys/note').load$(note.id)).to.equal(null)
+    assert.equal(await memberB.entity('sys/note').load$(note.id), null)
   })
 
 
@@ -77,9 +77,9 @@ describe('default-roles', () => {
     partial(await adminA.entity('sys/note').load$(note.id), { id: note.id, owner_id: 'u0', org_id: 'A' })
 
     // tenant axis still enforced: admin of another tenant is blocked
-    expect(await adminB.entity('sys/note').load$(note.id)).to.equal(null)
+    assert.equal(await adminB.entity('sys/note').load$(note.id), null)
 
     const listA = await adminA.entity('sys/note').list$()
-    expect(listA.every((r) => r.org_id === 'A')).to.equal(true)
+    assert.equal(listA.every((r) => r.org_id === 'A'), true)
   })
 })

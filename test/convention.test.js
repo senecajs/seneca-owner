@@ -2,8 +2,8 @@
 'use strict'
 
 const { describe, test } = require('node:test')
-const { expect } = require('@hapi/code')
-const { LOG, partial, rejects } = require('./helper')
+const assert = require('node:assert/strict')
+const { LOG, partial } = require('./helper')
 
 const Seneca = require('seneca')
 const Plugin = require('..')
@@ -45,12 +45,12 @@ describe('convention', () => {
 
     // manager reads across owners in its org, still bounded by org_id.
     partial(await gA.entity('sys/note').load$(note.id), { id: note.id })
-    expect(await gB.entity('sys/note').load$(note.id)).to.equal(null)
+    assert.equal(await gB.entity('sys/note').load$(note.id), null)
 
     // member and admin are not declared, so they get no preset: denied.
     for (const actor of [mA, oA]) {
-      expect(await actor.entity('sys/note').load$(note.id)).to.equal(null)
-      await rejects(actor.entity('sys/note').save$({ x: 2 }), { code: 'role-entity-not-allowed' })
+      assert.equal(await actor.entity('sys/note').load$(note.id), null)
+      await assert.rejects(actor.entity('sys/note').save$({ x: 2 }), { code: 'role-entity-not-allowed' })
     }
   })
 
@@ -81,21 +81,21 @@ describe('convention', () => {
     partial(await oA.entity('sys/ticket').load$(tA.id), { id: tA.id })
 
     // denials by ownership / org.
-    expect(await mA1.entity('sys/ticket').load$(tA.id)).to.equal(null)
-    expect(await sB.entity('sys/ticket').load$(tA.id)).to.equal(null)
-    expect(await sA.entity('sys/ticket').load$(tC.id)).to.equal(null)
+    assert.equal(await mA1.entity('sys/ticket').load$(tA.id), null)
+    assert.equal(await sB.entity('sys/ticket').load$(tA.id), null)
+    assert.equal(await sA.entity('sys/ticket').load$(tC.id), null)
 
     // bad actor: member and support cannot reach the admin-only billing entity.
-    await rejects(mA0.entity('sys/billing').save$({ amount: 1 }), { code: 'role-entity-not-allowed' })
-    await rejects(sA.entity('sys/billing').save$({ amount: 1 }), { code: 'role-entity-not-allowed' })
+    await assert.rejects(mA0.entity('sys/billing').save$({ amount: 1 }), { code: 'role-entity-not-allowed' })
+    await assert.rejects(sA.entity('sys/billing').save$({ amount: 1 }), { code: 'role-entity-not-allowed' })
 
     // bad actor: an entity granted to no role is denied for everyone.
     for (const actor of [mA0, sA, oA]) {
-      expect(await actor.entity('sys/secret').load$('any-id')).to.equal(null)
-      await rejects(actor.entity('sys/secret').save$({ z: 1 }), { code: 'role-entity-not-allowed' })
+      assert.equal(await actor.entity('sys/secret').load$('any-id'), null)
+      await assert.rejects(actor.entity('sys/secret').save$({ z: 1 }), { code: 'role-entity-not-allowed' })
     }
 
     const listSA = await sA.entity('sys/ticket').list$()
-    expect(listSA.every((r) => r.org_id === 'A')).to.equal(true)
+    assert.equal(listSA.every((r) => r.org_id === 'A'), true)
   })
 })

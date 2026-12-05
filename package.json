@@ -48,7 +48,6 @@
     "CHANGES.md"
   ],
   "devDependencies": {
-    "@hapi/code": "^9.0.3",
     "@seneca/doc": "^9.0.0",
     "@seneca/entity": "^29.0.0",
     "@types/node": "^24.10.1",
